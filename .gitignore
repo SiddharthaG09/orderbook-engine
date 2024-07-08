@@ -1,0 +1,14 @@
+# build trees
+build*/
+
+# python
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+dist/
+.pytest_cache/
+
+# editor / OS noise
+.DS_Store
+.cache/
