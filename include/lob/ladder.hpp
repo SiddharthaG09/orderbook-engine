@@ -53,6 +53,12 @@ class Ladder {
     return price_of(best_);
   }
 
+  // Slot-level iteration, used by the book for depth snapshots and validation.
+  [[nodiscard]] std::size_t best_slot() const { return best_; }
+  [[nodiscard]] std::size_t next_occupied_after(std::size_t s) const { return scan_from(s + 1); }
+  [[nodiscard]] Price price_at(std::size_t s) const { return price_of(s); }
+  [[nodiscard]] const Level& level_at_slot(std::size_t s) const { return levels_[s]; }
+
   // The book calls these exactly when a level transitions empty <-> non-empty.
   void set_occupied(Price p) {
     const std::size_t s = slot_of(p);
