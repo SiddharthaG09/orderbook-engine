@@ -5,6 +5,7 @@ add_executable(lob_tests
   test_intrusive_list.cpp
   test_ladder.cpp
   test_book.cpp
+  test_engine.cpp
 )
 target_link_libraries(lob_tests PRIVATE lob GTest::gtest_main)
 target_compile_options(lob_tests PRIVATE ${LOB_WARNINGS})
