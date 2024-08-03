@@ -44,14 +44,18 @@ def plot_latency() -> None:
     width = 0.8 / len(PCTS)
     for ax, impl in zip(axes, impls):
         for pi, (pct, label) in enumerate(zip(PCTS, PCT_LABELS)):
-            xs, ys = [], []
+            xs, ys, names = [], [], []
             for oi, op in enumerate(ops):
                 r = next((r for r in rows if r["impl"] == impl and r["op"] == op), None)
                 if r:
+                    v = int(r[pct])
                     xs.append(oi + pi * width)
-                    ys.append(int(r[pct]))
+                    # 0 means "below one clock tick" (~41.7ns on Apple Silicon);
+                    # draw it at the tick height so it survives the log scale.
+                    ys.append(v if v > 0 else 42)
+                    names.append(str(v) if v > 0 else "<42")
             bars = ax.bar(xs, ys, width=width, label=label)
-            ax.bar_label(bars, fmt="%d", fontsize=7, rotation=90, padding=2)
+            ax.bar_label(bars, labels=names, fontsize=7, rotation=90, padding=2)
         ax.set_yscale("log")
         ax.set_xticks([i + 1.5 * width for i in range(len(ops))])
         ax.set_xticklabels(ops)
