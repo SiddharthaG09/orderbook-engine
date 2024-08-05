@@ -1,0 +1,24 @@
+[build-system]
+requires = ["scikit-build-core>=0.10", "pybind11>=2.13"]
+build-backend = "scikit_build_core.build"
+
+[project]
+name = "lob-engine"
+version = "0.1.0"
+description = "Python bindings and backtest harness for the C++ limit order book engine"
+requires-python = ">=3.11"
+dependencies = ["numpy>=1.26"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "matplotlib>=3.8"]
+
+[project.scripts]
+lob-backtest = "lob.sim.cli:main"
+
+[tool.scikit-build]
+wheel.packages = ["lob"]
+cmake.version = ">=3.24"
+build-dir = "build/{wheel_tag}"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
