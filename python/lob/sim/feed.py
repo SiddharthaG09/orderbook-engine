@@ -21,6 +21,7 @@ class FeedConfig:
     max_price: int = 200_000
     start_price: int = 100_000
     sigma_ticks: float = 1.5  # stdev of the latent mid's per-step move
+    mean_revert_kappa: float = 0.0  # OU pull toward start_price; 0 = pure random walk
     edge_margin: int = 5_000  # latent mid keeps this far from band edges
     lambda_limits: float = 6.0  # mean limit-order arrivals per step
     lambda_markets: float = 0.5  # mean market-order arrivals per step
@@ -31,18 +32,27 @@ class FeedConfig:
 
 
 class LatentPrice:
-    """Tick-valued Gaussian random walk, reflected off a margin inside the band."""
+    """Tick-valued latent mid, clamped to a margin inside the band.
+
+    kappa = 0: pure Gaussian random walk (a martingale — nothing to predict).
+    kappa > 0: discrete Ornstein–Uhlenbeck around start_price, stationary
+    stdev ≈ sigma/sqrt(2·kappa), half-life ≈ ln2/kappa steps.
+    """
 
     def __init__(self, cfg: FeedConfig, rng: np.random.Generator) -> None:
         self._cfg = cfg
         self._rng = rng
+        self._exact: float = float(cfg.start_price)  # un-rounded OU state
         self.mid: int = cfg.start_price
 
     def step(self) -> int:
-        move = int(round(self._rng.normal(0.0, self._cfg.sigma_ticks)))
-        lo = self._cfg.min_price + self._cfg.edge_margin
-        hi = self._cfg.max_price - self._cfg.edge_margin
-        self.mid = int(np.clip(self.mid + move, lo, hi))
+        cfg = self._cfg
+        pull = cfg.mean_revert_kappa * (cfg.start_price - self._exact)
+        self._exact += pull + self._rng.normal(0.0, cfg.sigma_ticks)
+        lo = cfg.min_price + cfg.edge_margin
+        hi = cfg.max_price - cfg.edge_margin
+        self._exact = float(np.clip(self._exact, lo, hi))
+        self.mid = int(round(self._exact))
         return self.mid
 
 
