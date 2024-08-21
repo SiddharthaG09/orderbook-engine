@@ -22,17 +22,20 @@ SUMMARY_ORDER = [
 ]
 
 
-def run_one(strategy: str, steps: int, seed: int, plot_dir: str | None) -> dict[str, float]:
+def run_one(strategy: str, steps: int, seed: int, plot_dir: str | None,
+            kappa: float = 0.0) -> dict[str, float]:
     cfg = BacktestConfig(seed=seed, steps=steps, strategy=strategy)
+    cfg.feed.mean_revert_kappa = kappa
     bt = Backtest(cfg)
     summary = bt.run()
 
-    print(f"\n=== {strategy} | steps={steps} seed={seed} ===")
+    tag = strategy + (f"_ou{kappa:g}" if kappa > 0 else "")
+    print(f"\n=== {tag} | steps={steps} seed={seed} ===")
     for k in SUMMARY_ORDER:
         print(f"  {k:>18}: {summary[k]:,.2f}")
 
     if plot_dir is not None:
-        path = plot(bt, strategy, Path(plot_dir))
+        path = plot(bt, tag, Path(plot_dir))
         print(f"  plot: {path}")
     return summary
 
@@ -69,11 +72,13 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--steps", type=int, default=50_000)
     ap.add_argument("--seed", type=int, default=7)
     ap.add_argument("--plot-dir", default=None, help="directory for PNG plots (off by default)")
+    ap.add_argument("--kappa", type=float, default=0.0,
+                    help="OU mean-reversion strength of the latent price (0 = random walk)")
     args = ap.parse_args(argv)
 
     strategies = ["mm", "mr"] if args.strategy == "both" else [args.strategy]
     for s in strategies:
-        run_one(s, args.steps, args.seed, args.plot_dir)
+        run_one(s, args.steps, args.seed, args.plot_dir, kappa=args.kappa)
     return 0
 
 

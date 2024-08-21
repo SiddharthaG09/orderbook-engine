@@ -49,6 +49,17 @@ def test_different_seeds_diverge() -> None:
     assert d1 != d2
 
 
+def test_ou_mode_stays_near_its_mean() -> None:
+    cfg = FeedConfig(mean_revert_kappa=0.01, sigma_ticks=1.5)
+    rng = np.random.default_rng(9)
+    latent = LatentPrice(cfg, rng)
+    mids = np.array([latent.step() for _ in range(20_000)])
+    # Stationary stdev ~= sigma/sqrt(2*kappa) ~= 10.6 ticks; a pure random walk
+    # would wander hundreds of ticks over 20k steps.
+    assert np.abs(mids - cfg.start_price).max() < 200
+    assert 3.0 < mids.std() < 40.0
+
+
 def test_latent_price_respects_margin() -> None:
     cfg = FeedConfig(start_price=5_500, edge_margin=5_000, sigma_ticks=300.0)
     rng = np.random.default_rng(3)
