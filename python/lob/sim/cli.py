@@ -23,9 +23,10 @@ SUMMARY_ORDER = [
 
 
 def run_one(strategy: str, steps: int, seed: int, plot_dir: str | None,
-            kappa: float = 0.0) -> dict[str, float]:
+            kappa: float = 0.0, sigma: float = 1.5) -> dict[str, float]:
     cfg = BacktestConfig(seed=seed, steps=steps, strategy=strategy)
     cfg.feed.mean_revert_kappa = kappa
+    cfg.feed.sigma_ticks = sigma
     bt = Backtest(cfg)
     summary = bt.run()
 
@@ -74,11 +75,13 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--plot-dir", default=None, help="directory for PNG plots (off by default)")
     ap.add_argument("--kappa", type=float, default=0.0,
                     help="OU mean-reversion strength of the latent price (0 = random walk)")
+    ap.add_argument("--sigma", type=float, default=1.5,
+                    help="per-step stdev of the latent price (ticks)")
     args = ap.parse_args(argv)
 
     strategies = ["mm", "mr"] if args.strategy == "both" else [args.strategy]
     for s in strategies:
-        run_one(s, args.steps, args.seed, args.plot_dir, kappa=args.kappa)
+        run_one(s, args.steps, args.seed, args.plot_dir, kappa=args.kappa, sigma=args.sigma)
     return 0
 
 
