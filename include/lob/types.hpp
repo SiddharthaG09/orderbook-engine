@@ -17,7 +17,9 @@ inline constexpr Idx kNullIdx = 0xFFFFFFFFu;
 
 enum class Side : std::uint8_t { kBuy = 0, kSell = 1 };
 
-[[nodiscard]] constexpr Side opposite(Side s) { return s == Side::kBuy ? Side::kSell : Side::kBuy; }
+[[nodiscard]] constexpr Side opposite(Side s) {
+  return s == Side::kBuy ? Side::kSell : Side::kBuy;
+}
 
 enum class OrderType : std::uint8_t {
   kLimit,   // match while crossed, rest any remainder

@@ -1,9 +1,8 @@
 #pragma once
 
+#include <algorithm>
 #include <lob/book.hpp>
 #include <lob/types.hpp>
-
-#include <algorithm>
 #include <utility>
 
 namespace lob {

@@ -1,9 +1,8 @@
 #pragma once
 
-#include <lob/types.hpp>
-
 #include <cassert>
 #include <cstddef>
+#include <lob/types.hpp>
 #include <type_traits>
 #include <vector>
 
@@ -23,8 +22,7 @@ namespace lob {
 template <typename T>
 class Pool {
   static_assert(std::is_trivially_copyable_v<T>);
-  static_assert(std::is_same_v<decltype(T::next), Idx>,
-                "free list threads through T::next");
+  static_assert(std::is_same_v<decltype(T::next), Idx>, "free list threads through T::next");
 
  public:
   Pool() = default;

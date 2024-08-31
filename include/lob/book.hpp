@@ -1,11 +1,10 @@
 #pragma once
 
+#include <cassert>
+#include <cstddef>
 #include <lob/ladder.hpp>
 #include <lob/pool.hpp>
 #include <lob/types.hpp>
-
-#include <cassert>
-#include <cstddef>
 #include <optional>
 #include <unordered_map>
 #include <vector>

@@ -1,12 +1,11 @@
 #pragma once
 
-#include <lob/intrusive_list.hpp>
-#include <lob/types.hpp>
-
 #include <bit>
 #include <cassert>
 #include <cstddef>
 #include <cstdint>
+#include <lob/intrusive_list.hpp>
+#include <lob/types.hpp>
 #include <vector>
 
 namespace lob {

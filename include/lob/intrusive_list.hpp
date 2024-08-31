@@ -1,9 +1,8 @@
 #pragma once
 
+#include <cassert>
 #include <lob/pool.hpp>
 #include <lob/types.hpp>
-
-#include <cassert>
 
 namespace lob {
 

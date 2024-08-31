@@ -1,9 +1,8 @@
 #pragma once
 
-#include <lob/types.hpp>
-
 #include <cstddef>
 #include <deque>
+#include <lob/types.hpp>
 #include <map>
 #include <optional>
 #include <unordered_map>
@@ -140,8 +139,8 @@ class ReferenceBook {
   [[nodiscard]] std::optional<OrderView> find(OrderId id) const {
     const auto it = index_.find(id);
     if (it == index_.end()) return std::nullopt;
-    const auto& q = (it->second.side == Side::kBuy) ? bids_.at(it->second.price)
-                                                    : asks_.at(it->second.price);
+    const auto& q =
+        (it->second.side == Side::kBuy) ? bids_.at(it->second.price) : asks_.at(it->second.price);
     for (const RefOrder& o : q) {
       if (o.id == id) return OrderView{it->second.side, it->second.price, o.remaining};
     }
