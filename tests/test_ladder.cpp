@@ -1,4 +1,5 @@
 #include <gtest/gtest.h>
+
 #include <lob/ladder.hpp>
 #include <lob/types.hpp>
 

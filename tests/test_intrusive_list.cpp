@@ -1,8 +1,8 @@
 #include <gtest/gtest.h>
+
 #include <lob/intrusive_list.hpp>
 #include <lob/pool.hpp>
 #include <lob/types.hpp>
-
 #include <vector>
 
 namespace {

@@ -1,6 +1,6 @@
 #include <gtest/gtest.h>
-#include <lob/types.hpp>
 
+#include <lob/types.hpp>
 #include <type_traits>
 
 // Layout guarantees the pool and book rely on.

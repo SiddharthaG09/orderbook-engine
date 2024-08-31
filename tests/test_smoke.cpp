@@ -1,4 +1,5 @@
 #include <gtest/gtest.h>
+
 #include <lob/version.hpp>
 
 TEST(Smoke, ToolchainAndHarnessWork) {

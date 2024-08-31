@@ -1,4 +1,5 @@
 #include <gtest/gtest.h>
+
 #include <lob/book.hpp>
 #include <lob/types.hpp>
 
@@ -10,7 +11,9 @@ using lob::Qty;
 using lob::RejectReason;
 using lob::Side;
 
-Book make_book() { return Book(Book::Config{.min_price = 0, .max_price = 10'000}); }
+Book make_book() {
+  return Book(Book::Config{.min_price = 0, .max_price = 10'000});
+}
 
 TEST(Book, AddUpdatesBboBothSides) {
   Book b = make_book();

@@ -1,7 +1,7 @@
 #include <gtest/gtest.h>
+
 #include <lob/pool.hpp>
 #include <lob/types.hpp>
-
 #include <vector>
 
 namespace {

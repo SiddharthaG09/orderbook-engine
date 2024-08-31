@@ -1,10 +1,10 @@
 #include <gtest/gtest.h>
-#include <lob/engine.hpp>
-#include <lob/reference_book.hpp>
-#include <lob/types.hpp>
 
 #include <algorithm>
 #include <cstdint>
+#include <lob/engine.hpp>
+#include <lob/reference_book.hpp>
+#include <lob/types.hpp>
 #include <random>
 #include <vector>
 
@@ -109,9 +109,8 @@ void run_case(std::uint64_t seed, int n_ops, Price min_p, Price max_p) {
       if (rf.rested) recent.push_back(id);
     } else if (what < 80) {
       // --- cancel ---
-      const OrderId id =
-          (pct(rng) < 5) ? 0xDEAD0000 + static_cast<OrderId>(op)  // never existed
-                         : recent[rng() % recent.size()];
+      const OrderId id = (pct(rng) < 5) ? 0xDEAD0000 + static_cast<OrderId>(op)  // never existed
+                                        : recent[rng() % recent.size()];
       EXPECT_EQ(fast.cancel(id), ref.cancel(id));
     } else {
       // --- modify ---
