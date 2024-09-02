@@ -8,10 +8,9 @@
 #include <pybind11/pybind11.h>
 #include <pybind11/stl.h>
 
+#include <cstddef>
 #include <lob/engine.hpp>
 #include <lob/types.hpp>
-
-#include <cstddef>
 #include <optional>
 #include <vector>
 
@@ -28,8 +27,8 @@ class PyEngine {
                                                                lob::OrderType type,
                                                                lob::Price price, lob::Qty qty) {
     buf_.clear();
-    const auto res = eng_.submit(id, side, type, price, qty,
-                                 [this](const lob::Trade& t) { buf_.push_back(t); });
+    const auto res =
+        eng_.submit(id, side, type, price, qty, [this](const lob::Trade& t) { buf_.push_back(t); });
     return {res, buf_};
   }
 
@@ -37,8 +36,8 @@ class PyEngine {
                                                                lob::Price new_price,
                                                                lob::Qty new_qty) {
     buf_.clear();
-    const auto res = eng_.modify(id, new_price, new_qty,
-                                 [this](const lob::Trade& t) { buf_.push_back(t); });
+    const auto res =
+        eng_.modify(id, new_price, new_qty, [this](const lob::Trade& t) { buf_.push_back(t); });
     return {res, buf_};
   }
 
@@ -65,9 +64,7 @@ class PyEngine {
 PYBIND11_MODULE(_lob, m) {
   m.doc() = "C++ limit order book matching engine";
 
-  py::enum_<lob::Side>(m, "Side")
-      .value("BUY", lob::Side::kBuy)
-      .value("SELL", lob::Side::kSell);
+  py::enum_<lob::Side>(m, "Side").value("BUY", lob::Side::kBuy).value("SELL", lob::Side::kSell);
 
   py::enum_<lob::OrderType>(m, "OrderType")
       .value("LIMIT", lob::OrderType::kLimit)
@@ -99,8 +96,8 @@ PYBIND11_MODULE(_lob, m) {
       .def_property_readonly("accepted", &lob::SubmitResult::accepted)
       .def("__repr__", [](const lob::SubmitResult& r) {
         return std::string("SubmitResult(accepted=") + (r.accepted() ? "True" : "False") +
-               ", filled=" + std::to_string(r.filled) + ", rested=" + (r.rested ? "True" : "False") +
-               ")";
+               ", filled=" + std::to_string(r.filled) +
+               ", rested=" + (r.rested ? "True" : "False") + ")";
       });
 
   py::class_<lob::Book::LevelView>(m, "LevelView")
@@ -121,8 +118,7 @@ PYBIND11_MODULE(_lob, m) {
       .def(py::init<lob::Price, lob::Price, std::size_t>(), py::arg("min_price"),
            py::arg("max_price"), py::arg("expected_orders") = 4096)
       .def("submit", &PyEngine::submit, py::arg("id"), py::arg("side"), py::arg("type"),
-           py::arg("price"), py::arg("qty"),
-           "Returns (SubmitResult, list[Trade]) for the call.")
+           py::arg("price"), py::arg("qty"), "Returns (SubmitResult, list[Trade]) for the call.")
       .def("modify", &PyEngine::modify, py::arg("id"), py::arg("new_price"), py::arg("new_qty"))
       .def("cancel", &PyEngine::cancel, py::arg("id"))
       .def("best_bid", &PyEngine::best_bid)

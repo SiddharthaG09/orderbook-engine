@@ -17,15 +17,14 @@
 // Usage:
 //   lob_latency [--impl=ladder|map] [--ops=N] [--warm=N] [--seed=S] [--csv=PATH]
 
-#include <lob/engine.hpp>
-#include <lob/reference_book.hpp>
-
 #include <algorithm>
 #include <chrono>
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <lob/engine.hpp>
+#include <lob/reference_book.hpp>
 #include <string>
 #include <vector>
 
@@ -141,8 +140,8 @@ void run(BookT& book, const Args& args) {
               static_cast<unsigned long long>(args.seed));
   std::printf("clock: min positive delta %lldns, median consecutive-read delta %lldns\n",
               static_cast<long long>(tick), static_cast<long long>(overhead));
-  std::printf("%-10s %10s %8s %8s %8s %8s %10s %10s\n", "op", "count", "p50", "p90", "p99",
-              "p99.9", "max", "mean");
+  std::printf("%-10s %10s %8s %8s %8s %8s %10s %10s\n", "op", "count", "p50", "p90", "p99", "p99.9",
+              "max", "mean");
 
   std::FILE* csv = nullptr;
   if (!args.csv.empty()) {
@@ -176,8 +175,7 @@ void run(BookT& book, const Args& args) {
 int main(int argc, char** argv) {
   const Args args = parse(argc, argv);
   if (args.impl == "ladder") {
-    lob::Engine book(
-        lob::Engine::Config{lobbench::kBandLo, lobbench::kBandHi, args.warm * 2});
+    lob::Engine book(lob::Engine::Config{lobbench::kBandLo, lobbench::kBandHi, args.warm * 2});
     run(book, args);
   } else if (args.impl == "map") {
     lob::ReferenceBook book(lob::ReferenceBook::Config{lobbench::kBandLo, lobbench::kBandHi});

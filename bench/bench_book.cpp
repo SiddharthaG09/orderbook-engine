@@ -1,8 +1,8 @@
 #include <benchmark/benchmark.h>
-#include <lob/engine.hpp>
-#include <lob/reference_book.hpp>
 
 #include <cstdint>
+#include <lob/engine.hpp>
+#include <lob/reference_book.hpp>
 #include <random>
 #include <vector>
 
@@ -71,8 +71,7 @@ void BM_AddCancel(benchmark::State& state) {
   for (auto _ : state) {
     book.cancel(ids[slot]);
     const AddSpec& s = specs[i & kSpecMask];
-    benchmark::DoNotOptimize(
-        book.submit(next, s.side, lob::OrderType::kLimit, s.px, s.q, noop));
+    benchmark::DoNotOptimize(book.submit(next, s.side, lob::OrderType::kLimit, s.px, s.q, noop));
     ids[slot] = next++;
     slot = (slot + 1 == ids.size()) ? 0 : slot + 1;
     ++i;
@@ -95,8 +94,8 @@ void BM_Crossing(benchmark::State& state) {
     // Maker posts near the touch, then an exactly-sized opposite IOC takes.
     // The IOC always fully fills (its own maker guarantees the liquidity), so
     // near-touch quantity is conserved and the book reaches a steady state.
-    const lob::Price px = (s.side == lob::Side::kBuy) ? kAnchor - 1 - (s.q & 3)
-                                                      : kAnchor + 1 + (s.q & 3);
+    const lob::Price px =
+        (s.side == lob::Side::kBuy) ? kAnchor - 1 - (s.q & 3) : kAnchor + 1 + (s.q & 3);
     book.submit(next++, s.side, lob::OrderType::kLimit, px, s.q, noop);
     benchmark::DoNotOptimize(
         book.submit(next++, lob::opposite(s.side), lob::OrderType::kIoc, px, s.q, noop));

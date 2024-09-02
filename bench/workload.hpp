@@ -5,10 +5,9 @@
 // stream, so comparisons are apples to apples and RNG cost never lands inside
 // a timed region.
 
-#include <lob/types.hpp>
-
 #include <cstddef>
 #include <cstdint>
+#include <lob/types.hpp>
 #include <random>
 #include <vector>
 
@@ -30,7 +29,7 @@ struct Op {
 struct WorkloadCfg {
   std::uint64_t seed = 42;
   std::size_t n_ops = 1 << 20;
-  lob::Price spread_levels = 2'000;       // resting orders spread this far from the anchor
+  lob::Price spread_levels = 2'000;  // resting orders spread this far from the anchor
   int pct_add = 50;
   int pct_cancel = 35;                    // remainder is IOC takes
   lob::OrderId first_id = 1'000'000'000;  // clear of prefill ids
@@ -95,8 +94,7 @@ template <typename BookT, typename Listener>
 inline lob::Qty apply(BookT& book, const Op& op, Listener&& on_trade) {
   switch (op.kind) {
     case Op::Kind::kAdd:
-      return book.submit(op.id, op.side, lob::OrderType::kLimit, op.price, op.qty, on_trade)
-          .filled;
+      return book.submit(op.id, op.side, lob::OrderType::kLimit, op.price, op.qty, on_trade).filled;
     case Op::Kind::kCancel:
       return static_cast<lob::Qty>(book.cancel(op.id) == lob::RejectReason::kNone);
     case Op::Kind::kIoc:
