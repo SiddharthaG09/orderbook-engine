@@ -115,10 +115,13 @@ void BM_MixedReplay(benchmark::State& state) {
   const std::vector<lobbench::Op> ops = lobbench::make_mixed(cfg, std::move(live));
   auto noop = [](const lob::Trade&) {};
 
-  const std::size_t mask = cfg.n_ops - 1;  // n_ops is a power of two
+  // Wrap by compare, not by mask: correct for ANY iteration count, so a rerun
+  // under --benchmark_min_time (no pinned iterations) can't index out of step.
+  const std::size_t n = cfg.n_ops;
   std::size_t i = 0;
   for (auto _ : state) {
-    benchmark::DoNotOptimize(lobbench::apply(book, ops[i++ & mask], noop));
+    benchmark::DoNotOptimize(lobbench::apply(book, ops[i], noop));
+    if (++i == n) i = 0;
   }
   state.SetItemsProcessed(static_cast<std::int64_t>(state.iterations()));
 }
