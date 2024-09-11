@@ -59,7 +59,11 @@ void expect_books_equal(const Engine& fast, const ReferenceBook& ref, std::size_
   }
 }
 
-void run_case(std::uint64_t seed, int n_ops, Price min_p, Price max_p) {
+// qty_max scales the quantity regime (large values exercise wide aggregate
+// arithmetic); clamp_margin = 0 lets the anchor ride the band edges so
+// matching and rejects happen exactly at min/max.
+void run_case(std::uint64_t seed, int n_ops, Price min_p, Price max_p, Qty qty_max = 50,
+              Price clamp_margin = 60) {
   SCOPED_TRACE(testing::Message() << "seed=" << seed << " band=[" << min_p << "," << max_p << "]");
   Engine fast(Engine::Config{min_p, max_p, 4096});
   ReferenceBook ref(ReferenceBook::Config{min_p, max_p});
@@ -67,7 +71,7 @@ void run_case(std::uint64_t seed, int n_ops, Price min_p, Price max_p) {
   std::mt19937_64 rng(seed);
   std::uniform_int_distribution<int> pct(0, 99);
   std::uniform_int_distribution<Price> off(-40, 40);
-  std::uniform_int_distribution<Qty> qty_dist(1, 50);
+  std::uniform_int_distribution<Qty> qty_dist(1, qty_max);
 
   const Price mid0 = (min_p + max_p) / 2;
   Price anchor = mid0;
@@ -131,7 +135,7 @@ void run_case(std::uint64_t seed, int n_ops, Price min_p, Price max_p) {
     const auto ba = fast.best_ask();
     if (bb && ba) ASSERT_LT(*bb, *ba) << "book crossed";
     if (op % 25 == 0 || op + 1 == n_ops) {
-      expect_books_equal(fast, ref, 16);
+      expect_books_equal(fast, ref, 48);
       ASSERT_TRUE(fast.validate());
     }
     if (::testing::Test::HasFailure()) return;  // stop at first divergence
@@ -142,7 +146,7 @@ void run_case(std::uint64_t seed, int n_ops, Price min_p, Price max_p) {
     } else if (bb && ba) {
       anchor = (*bb + *ba) / 2;
     }
-    anchor = std::clamp(anchor, min_p + 60, max_p - 60);
+    anchor = std::clamp(anchor, min_p + clamp_margin, max_p - clamp_margin);
     if (recent.size() > 512) recent.erase(recent.begin(), recent.begin() + 256);
   }
 }
@@ -164,6 +168,24 @@ TEST(Differential, WideBandSparseBook) {
 
 TEST(Differential, LongSoakSingleSeed) {
   run_case(0xA11CE, 20'000, 950, 1050);
+}
+
+TEST(Differential, BandEdgePinned) {
+  // Anchor allowed to ride the band edges: crossing, sweeping, and rejects
+  // happen exactly at min_price/max_price instead of 20+ ticks inside them.
+  for (std::uint64_t c = 0; c < 15; ++c) {
+    run_case(0xED6E00 + c, 1'000, 0, 200, /*qty_max=*/50, /*clamp_margin=*/0);
+    if (::testing::Test::HasFailure()) return;
+  }
+}
+
+TEST(Differential, LargeQuantities) {
+  // Quantities up to 1e12: level aggregates and fill totals reach the 1e14+
+  // range, so a width or overflow bug in the accumulation paths would diverge.
+  for (std::uint64_t c = 0; c < 10; ++c) {
+    run_case(0xB16C0DE0 + c, 800, 900, 1100, /*qty_max=*/1'000'000'000'000LL);
+    if (::testing::Test::HasFailure()) return;
+  }
 }
 
 }  // namespace
