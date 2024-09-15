@@ -45,12 +45,14 @@ that a reference-model differential test really earns its keep.
 
 ## How it's tested
 
-- 46 C++ tests: unit tests per module, plus a differential suite that replays
-  ~112k seeded random ops (all order types, modifies, stale ids, out-of-band
-  prices) through both implementations and requires identical result codes,
-  trade tapes, BBO, depth, and open-order counts after every op, with
-  structural invariants (`validate()`) and an uncrossed-book assert throughout.
-  Failures print their seed.
+- 48 C++ tests: unit tests per module, plus a differential suite that replays
+  ~115k seeded random ops (all order types, modifies, stale ids, out-of-band
+  prices, band-edge-pinned flow, and quantities up to 1e12) through both
+  implementations and requires identical result codes, trade tapes, BBO, depth,
+  and open-order counts after every op, with structural invariants
+  (`validate()`) and an uncrossed-book assert throughout. Failures print their
+  seed. The suite runs in both Release and Debug trees — the Debug pass is what
+  arms the internal defensive asserts that `-DNDEBUG` strips.
 - 33 Python tests: binding parity spot-checks, hand-computed metric vectors,
   strategy behavior against a scripted fake market, and end-to-end backtests
   against the real engine with determinism and inventory-cap checks.
